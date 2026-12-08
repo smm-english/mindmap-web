@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/core'
-import { getTopicLevels, type MindMapDocument, type MindMapTopic } from './mindmap'
+import { EXPORT_FOOTER, getTopicLevels, type MindMapDocument, type MindMapTopic } from './mindmap'
 import { getThemePalette } from './themes'
 
 type TextRun = {
@@ -91,7 +91,7 @@ function runSvg(run: TextRun, defaultColor: string) {
   return `<tspan fill="${color}"${styles ? ` ${styles}` : ''}>${escapeXml(run.text)}</tspan>`
 }
 
-export function buildMapSvg(document: MindMapDocument): string {
+export function buildMapSvg(document: MindMapDocument, includeFooter = true): string {
   const palette = getThemePalette(document.settings.theme)
   const topicLevels = getTopicLevels(document.nodes)
   const nodes: ExportNode[] = document.nodes.map((topic) => {
@@ -176,18 +176,21 @@ export function buildMapSvg(document: MindMapDocument): string {
   const arrowDefinition = document.settings.arrowheads
     ? `<marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M1 1 L9 5 L1 9 z" fill="${document.settings.connectorColor}"/></marker>`
     : ''
+  const footer = includeFooter
+    ? `<text x="${minX + width / 2}" y="${minY + height - 14}" text-anchor="middle" fill="${palette.colors.muted}" font-family="Inter, Arial, sans-serif" font-size="11">${escapeXml(EXPORT_FOOTER)}</text>`
+    : ''
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="${viewBox}" role="img" aria-label="${escapeXml(document.title)}"><defs>${arrowDefinition}</defs><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="${palette.colors.canvas}"/><text x="${minX + 16}" y="${minY + 25}" fill="${palette.colors.muted}" font-family="Inter, Arial, sans-serif" font-size="12">${escapeXml(document.title)}</text><g class="map-edges">${edges}</g><g class="map-nodes">${svgNodes}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="${viewBox}" role="img" aria-label="${escapeXml(document.title)}"><defs>${arrowDefinition}</defs><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="${palette.colors.canvas}"/><text x="${minX + 16}" y="${minY + 25}" fill="${palette.colors.muted}" font-family="Inter, Arial, sans-serif" font-size="12">${escapeXml(document.title)}</text><g class="map-edges">${edges}</g><g class="map-nodes">${svgNodes}</g>${footer}</svg>`
 }
 
 export function buildInteractiveHtml(document: MindMapDocument): string {
-  const svg = buildMapSvg(document)
+  const svg = buildMapSvg(document, false)
   const title = escapeXml(document.title)
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Mindloom map</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#243044;font:14px/1.5 system-ui,sans-serif}.bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#fff;border-bottom:1px solid #e3e7ec}.bar strong{margin-right:auto}.bar button{border:1px solid #dfe4e9;border-radius:7px;background:#fff;padding:6px 10px;color:#344356;cursor:pointer}main{height:calc(100vh - 56px);overflow:hidden;background:#f7f8fb}svg{display:block;width:100%;height:100%;touch-action:none}.map-topic{cursor:pointer;transition:opacity .2s,filter .2s}.map-topic:hover rect:first-of-type{stroke:#267c66;stroke-width:3}.map-topic.is-dimmed{opacity:.18;filter:blur(1px)}.map-topic.is-focused rect:first-of-type{stroke:#267c66;stroke-width:4}.help{position:fixed;right:14px;bottom:12px;padding:6px 9px;border-radius:6px;background:#fff;color:#6c7888;font-size:11px}
-</style></head><body><header class="bar"><strong>${title}</strong><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="reset" type="button">Reset view</button><button id="clear-focus" type="button">Clear focus</button></header><main>${svg}</main><div class="help">Click a topic to focus · Scroll to zoom · Drag to pan</div>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#243044;font:14px/1.5 system-ui,sans-serif}.bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#fff;border-bottom:1px solid #e3e7ec}.bar strong{margin-right:auto}.bar button{border:1px solid #dfe4e9;border-radius:7px;background:#fff;padding:6px 10px;color:#344356;cursor:pointer}main{height:calc(100vh - 56px);overflow:hidden;background:#f7f8fb}svg{display:block;width:100%;height:100%;touch-action:none}.map-topic{cursor:pointer;transition:opacity .2s,filter .2s}.map-topic:hover rect:first-of-type{stroke:#267c66;stroke-width:3}.map-topic.is-dimmed{opacity:.18;filter:blur(1px)}.map-topic.is-focused rect:first-of-type{stroke:#267c66;stroke-width:4}.help{position:fixed;right:14px;bottom:12px;padding:6px 9px;border-radius:6px;background:#fff;color:#6c7888;font-size:11px}.footer{position:fixed;left:14px;bottom:12px;color:#6c7888;font-size:11px}
+</style></head><body><header class="bar"><strong>${title}</strong><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="reset" type="button">Reset view</button><button id="clear-focus" type="button">Clear focus</button></header><main>${svg}</main><footer class="footer">${escapeXml(EXPORT_FOOTER)}</footer><div class="help">Click a topic to focus · Scroll to zoom · Drag to pan</div>
 <script>
 const svg=document.querySelector('main svg');const topics=[...svg.querySelectorAll('.map-topic')];const initial=svg.viewBox.baseVal;const base={x:initial.x,y:initial.y,width:initial.width,height:initial.height};let view={...base};let drag=null;
 function setView(){svg.setAttribute('viewBox',view.x+' '+view.y+' '+view.width+' '+view.height)}

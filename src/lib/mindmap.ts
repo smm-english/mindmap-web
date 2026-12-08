@@ -1,6 +1,7 @@
 import type { JSONContent } from '@tiptap/core'
 
 export const STORAGE_KEY = 'mindloom-mindmap-v1'
+export const EXPORT_FOOTER = 'IES San Miguel de Meruelo - English Department'
 
 export type ThemeId =
   | 'classic'
@@ -408,10 +409,15 @@ export function serializeSmm(document: MindMapDocument): string {
       format: 'mindloom-smm',
       version: 1,
       ...document,
+      footer: EXPORT_FOOTER,
     },
     null,
     2,
   )
+}
+
+export function serializeJson(document: MindMapDocument): string {
+  return JSON.stringify({ ...document, footer: EXPORT_FOOTER }, null, 2)
 }
 
 export function plainTextFromContent(content: JSONContent): string {
@@ -476,5 +482,5 @@ export function documentToMarkdown(document: MindMapDocument): string {
   }
 
   for (const root of topicsByParent.get(null) ?? []) appendTopic(root, 0)
-  return `${lines.join('\n')}\n`
+  return `${lines.join('\n')}\n\n<sub>${escapeHtml(EXPORT_FOOTER)}</sub>\n`
 }

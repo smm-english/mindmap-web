@@ -5,10 +5,12 @@ import {
   createDefaultMindMap,
   DEFAULT_MAP_SETTINGS,
   documentToMarkdown,
+  EXPORT_FOOTER,
   findDirectionalTopic,
   getTopicLevels,
   parseMindMap,
   removeTopicAndDescendants,
+  serializeJson,
   serializeSmm,
   type MindMapDocument,
 } from './mindmap'
@@ -95,6 +97,7 @@ describe('mind map document helpers', () => {
 
     const markdown = documentToMarkdown(document)
     expect(markdown).toContain('<span style="color: #dc5a49"><u>***important***</u></span>')
+    expect(markdown).toContain(`<sub>${EXPORT_FOOTER}</sub>`)
   })
 
   it('finds topic depth and the nearest topic in an arrow direction', () => {
@@ -131,8 +134,9 @@ describe('mind map document helpers', () => {
     expect(restored.settings).toEqual(DEFAULT_MAP_SETTINGS)
 
     const smmFile = JSON.parse(serializeSmm(restored))
-    expect(smmFile).toMatchObject({ format: 'mindloom-smm', version: 1 })
+    expect(smmFile).toMatchObject({ format: 'mindloom-smm', version: 1, footer: EXPORT_FOOTER })
     expect(smmFile.nodes).toEqual(restored.nodes)
+    expect(JSON.parse(serializeJson(restored))).toMatchObject({ footer: EXPORT_FOOTER })
   })
 
   it('exports styled maps as vector SVG and a self-contained interactive page', () => {
@@ -166,7 +170,10 @@ describe('mind map document helpers', () => {
     expect(svg).toContain('data-level="3"')
     expect(svg).toContain('fill="none" stroke="none"')
     expect(svg).toContain('font-style="italic"')
+    expect(svg).toContain(EXPORT_FOOTER)
     expect(html).toContain('Click a topic to focus')
+    expect(html).toContain(`<footer class="footer">${EXPORT_FOOTER}</footer>`)
+    expect([...html.matchAll(new RegExp(EXPORT_FOOTER, 'g'))]).toHaveLength(1)
     expect(html).toContain('pointermove')
   })
 })

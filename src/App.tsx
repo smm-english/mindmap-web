@@ -52,6 +52,7 @@ import {
   parseMindMap,
   plainTextFromContent,
   removeTopicAndDescendants,
+  serializeJson,
   serializeSmm,
   STORAGE_KEY,
   type ConnectorStyle,
@@ -331,7 +332,7 @@ function PresentationFocus({ node }: { node: TopicFlowNode | null }) {
 
   useEffect(() => {
     if (x === undefined || y === undefined) return
-    void setCenter(x + 120, y + 34, { zoom: 1.25, duration: 400 })
+    void setCenter(x + 120, y + 34, { zoom: 1.8, duration: 400 })
     window.document.querySelector<HTMLElement>('.map-canvas')?.focus({ preventScroll: true })
   }, [id, setCenter, x, y])
 
@@ -785,7 +786,7 @@ function App() {
     }
     try {
       if (format === 'json') {
-        downloadFile(`${exportName}.json`, JSON.stringify(document, null, 2), 'application/json')
+        downloadFile(`${exportName}.json`, serializeJson(document), 'application/json')
       } else if (format === 'smm') {
         downloadFile(`${exportName}.smm`, serializeSmm(document), 'application/vnd.mindloom.smm+json')
       } else if (format === 'md') {

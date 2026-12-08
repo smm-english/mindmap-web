@@ -22,7 +22,7 @@ The desktop package is built with Electron and electron-builder. Developers can 
 - Choose **Present** to focus topics one at a time; use the arrows to step through the map and Escape to exit.
 - Pan by dragging the canvas; zoom with the mouse wheel or canvas controls.
 - Import SMM, Mindloom JSON, Markdown outlines, FreeMind (`.mm`), OPML, and XMind (`.xmind`) files. Importing replaces the open map only after confirmation; imports from outline formats retain topic hierarchy and text, not their original styling or attachments.
-- Maps autosave to this browser. Export SVG, PNG, JPG, PDF, SMM, JSON, Markdown, or a standalone interactive HTML page. The native SMM file is Mindloom's versioned JSON format; JSON and SMM preserve rich text and layout.
+- Maps autosave to this browser. Export SVG, PNG, JPG, PDF, SMM, JSON, Markdown, or a standalone interactive HTML page. Every export carries the footer “IES San Miguel de Meruelo - English Department”; JSON and SMM store it as metadata. The native SMM file is Mindloom's versioned JSON format; JSON and SMM preserve rich text and layout.
 
 ## Web version and publishing
 
